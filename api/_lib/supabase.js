@@ -51,6 +51,8 @@ export function mapAuthorRow(row) {
     penName: row.pen_name,
     initials: row.initials,
     tagline: row.tagline,
+    bio: row.bio || "",
+    isRedacted: Boolean(row.is_redacted),
     accent: row.accent,
   };
 }

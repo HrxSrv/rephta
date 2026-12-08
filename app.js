@@ -104,7 +104,8 @@ function updateHeaderUI(route) {
   }
 
   if (footerStatsEl) {
-    footerStatsEl.textContent = `${state.poems.length} Works · ${state.authors.length} Poets · English & Devanagari`;
+    const activeCount = state.authors.filter((a) => !a.isRedacted).length;
+    footerStatsEl.textContent = `${state.poems.length} Works · ${activeCount} Poets · English & Devanagari`;
   }
 }
 
@@ -146,6 +147,7 @@ function renderFeed() {
   const sherCount = state.poems.filter((p) => p.form === "sher").length;
 
   const poetsStripHtml = state.authors
+    .filter((a) => !a.isRedacted)
     .map((author) => {
       const works = getPoemsByAuthor(author.id);
       const nCount = works.filter((w) => w.form === "nazm").length;
@@ -274,7 +276,10 @@ function renderFeed() {
 }
 
 function renderPoetsDirectory() {
-  const cards = state.authors
+  const activeAuthors = state.authors.filter((a) => !a.isRedacted);
+  const redactedAuthors = state.authors.filter((a) => a.isRedacted);
+
+  const cards = activeAuthors
     .map((author) => {
       const works = getPoemsByAuthor(author.id);
       const nazmCount = works.filter((w) => w.form === "nazm").length;
@@ -290,10 +295,25 @@ function renderPoetsDirectory() {
           <div><strong>${nazmCount}</strong> Nazms</div>
           <div><strong>${sherCount}</strong> Shers</div>
         </div>
-        <a href="#/poet/${author.id}" class="btn-primary">Open Author Playlist →</a>
+        <a href="#/poet/${author.id}" class="btn-primary">Open Dossier &amp; Playlist →</a>
       </article>
     `;
     })
+    .join("");
+
+  const redactedCards = redactedAuthors
+    .map(
+      (author) => `
+      <article class="poet-profile-card redacted-card">
+        <span class="redacted-stamp">REDACTED</span>
+        <span class="poet-avatar poet-avatar-lg" style="background:${author.accent}; filter:grayscale(0.35);">${escapeHtml(author.initials)}</span>
+        <h2 class="poet-profile-name">${escapeHtml(author.name)}</h2>
+        <span class="poet-pen redacted-pen">${escapeHtml(author.penName)}</span>
+        <p class="poet-profile-tagline">${escapeHtml(author.tagline)}</p>
+        <a href="#/poet/${author.id}" class="btn-outline">Open Redacted File →</a>
+      </article>
+    `
+    )
     .join("");
 
   appEl.innerHTML = `
@@ -303,11 +323,28 @@ function renderPoetsDirectory() {
       </div>
       <div class="section-head" style="margin-bottom: 24px">
         <div>
-          <h1 class="section-title" style="font-size: 2.1rem">Poets</h1>
-          <p class="section-sub">All ${state.authors.length} poets from the Kabila archive</p>
+          <h1 class="section-title" style="font-size: 2.1rem">Poets &amp; Members</h1>
+          <p class="section-sub">All ${activeAuthors.length} active members with Kabila lore dossiers &amp; playlists</p>
         </div>
       </div>
       <div class="poets-grid">${cards}</div>
+
+      ${
+        redactedAuthors.length
+          ? `
+        <section class="redacted-section" aria-labelledby="redacted-heading">
+          <div class="section-head" style="margin-bottom: 20px">
+            <div>
+              <h2 id="redacted-heading" class="section-title">Kabila Redacted Members</h2>
+              <p class="section-sub">Classified legacy members from the Kabila(dev) era</p>
+            </div>
+            <span class="redacted-pill">CLASSIFIED // ARCHIVE</span>
+          </div>
+          <div class="poets-grid">${redactedCards}</div>
+        </section>
+      `
+          : ""
+      }
     </div>
   `;
 }
@@ -356,19 +393,25 @@ function renderAuthorPlaylist(authorId) {
     })
     .join("");
 
+  const bioParagraphs = String(author.bio || "")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
   appEl.innerHTML = `
     <div class="container">
       <div class="back-row">
         <a href="#/poets" class="back-link">← All Poets</a>
       </div>
 
-      <section class="playlist-header">
+      <section class="playlist-header ${author.isRedacted ? "redacted-card" : ""}">
         <div class="playlist-header-left">
           <span class="poet-avatar poet-avatar-lg" style="background:${author.accent}">${escapeHtml(author.initials)}</span>
           <div>
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
               <h1 class="playlist-title">${escapeHtml(author.name)}</h1>
               <span class="poet-pen">${escapeHtml(author.penName)}</span>
+              ${author.isRedacted ? `<span class="redacted-pill">KABILA REDACTED MEMBER</span>` : ""}
             </div>
             <p class="playlist-bio">${escapeHtml(author.tagline)}</p>
           </div>
@@ -387,20 +430,43 @@ function renderAuthorPlaylist(authorId) {
         </div>
       </section>
 
-      <div class="filter-bar">
-        <div class="filter-pills">
-          <button type="button" class="pill-btn ${state.authorFilterForm === "all" ? "active" : ""}" data-aform="all">All Works (${allAuthorWorks.length})</button>
-          <button type="button" class="pill-btn ${state.authorFilterForm === "nazm" ? "active" : ""}" data-aform="nazm">Nazm (${nazmCount})</button>
-          ${
-            sherCount > 0
-              ? `<button type="button" class="pill-btn ${state.authorFilterForm === "sher" ? "active" : ""}" data-aform="sher">Sher (${sherCount})</button>`
-              : ""
-          }
-        </div>
-        <span class="poem-date">Playlist · ${filtered.length} item${filtered.length === 1 ? "" : "s"}</span>
-      </div>
+      ${
+        bioParagraphs.length
+          ? `
+        <section class="dossier-card ${author.isRedacted ? "dossier-redacted" : ""}" aria-label="Kabila Dossier">
+          <div class="dossier-kicker">${author.isRedacted ? "Classified Archive · Redacted Dossier" : "Kabila Dossier · Lore &amp; Satire"}</div>
+          <div class="dossier-body">
+            ${bioParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+          </div>
+        </section>
+      `
+          : ""
+      }
 
-      <div class="playlist-list">${rowsHtml}</div>
+      ${
+        allAuthorWorks.length
+          ? `
+        <div class="filter-bar">
+          <div class="filter-pills">
+            <button type="button" class="pill-btn ${state.authorFilterForm === "all" ? "active" : ""}" data-aform="all">All Works (${allAuthorWorks.length})</button>
+            <button type="button" class="pill-btn ${state.authorFilterForm === "nazm" ? "active" : ""}" data-aform="nazm">Nazm (${nazmCount})</button>
+            ${
+              sherCount > 0
+                ? `<button type="button" class="pill-btn ${state.authorFilterForm === "sher" ? "active" : ""}" data-aform="sher">Sher (${sherCount})</button>`
+                : ""
+            }
+          </div>
+          <span class="poem-date">Playlist · ${filtered.length} item${filtered.length === 1 ? "" : "s"}</span>
+        </div>
+
+        <div class="playlist-list">${rowsHtml}</div>
+      `
+          : `<div class="empty-state">${
+              author.isRedacted
+                ? "Redacted from active Kabila roster — immortalized across legacy Dev lore."
+                : "No poems published under this author yet. Sign in to Poet Studio to publish the first one."
+            }</div>`
+      }
     </div>
   `;
 

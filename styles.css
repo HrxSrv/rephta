@@ -1389,3 +1389,86 @@ button {
     grid-column: 2;
   }
 }
+
+/* Author Dossier & Redacted Members */
+.dossier-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: 24px 28px;
+  margin-bottom: 26px;
+  box-shadow: var(--shadow-sm);
+}
+
+.dossier-redacted {
+  border-left-color: #9E2A1B;
+  background: #FAF6F4;
+}
+
+.dossier-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.dossier-redacted .dossier-kicker {
+  color: #9E2A1B;
+}
+
+.dossier-body p {
+  margin: 0 0 13px;
+  font-size: 0.94rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.dossier-body p:last-child {
+  margin-bottom: 0;
+}
+
+.redacted-section {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.redacted-card {
+  position: relative;
+  border-style: dashed;
+  border-color: #C9B5AE;
+  background: #FAF6F4;
+}
+
+.redacted-stamp {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #9E2A1B;
+  background: #FDF0ED;
+  border: 1px solid #EBC1B8;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.redacted-pill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #9E2A1B;
+  background: #FDF0ED;
+  border: 1px solid #EBC1B8;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.redacted-pen {
+  background: rgba(158, 42, 27, 0.1);
+  color: #8C2618;
+}
